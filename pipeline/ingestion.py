@@ -20,7 +20,10 @@ STATE_PATH = os.path.join(WORKSPACE_DIR, "system_state.json")
 # Only consider items published within this window (undated items are kept).
 LOOKBACK_DAYS = int(os.environ.get("INGEST_LOOKBACK_DAYS", "8"))
 # Bound the prompt size: per-feed cap and per-article text length.
-MAX_ITEMS_PER_FEED = int(os.environ.get("INGEST_MAX_ITEMS_PER_FEED", "15"))
+# The cap keeps the newest items, so it must be high enough to cover the whole
+# week for busy search feeds: at 15, Monday runs only saw the last 2-3 days of
+# them (e.g. Coutts' 3 Dec tokenised deposit trade was cut).
+MAX_ITEMS_PER_FEED = int(os.environ.get("INGEST_MAX_ITEMS_PER_FEED", "40"))
 CONTENT_CHARS = 800
 
 # Load state history if present to ensure proper deduplication
@@ -213,18 +216,22 @@ def collect(feeds=None):
         items = parse_feed(feed.name, feed.url, keyword_filter=FILTERS[feed.filter])
         # Newest first, then cap so one noisy feed cannot dominate the prompt.
         items.sort(key=lambda a: a.get("published") or "", reverse=True)
-        kept = 0
+        kept = capped = 0
         for item in items:
             key = _title_key(item["title"])
             if item["url"] in seen_urls or (key and key in seen_titles):
                 continue
             if kept >= MAX_ITEMS_PER_FEED:
-                break
+                capped += 1
+                continue
             seen_urls.add(item["url"])
             if key:
                 seen_titles.add(key)
             harvested.append(item)
             kept += 1
+        if capped:
+            log(f"{feed.name}: {capped} item(s) over the per-feed cap of "
+                f"{MAX_ITEMS_PER_FEED} dropped (oldest first)")
     log(f"Total unique new articles: {len(harvested)}")
     return harvested
 
