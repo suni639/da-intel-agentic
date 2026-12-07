@@ -122,6 +122,8 @@ python pipeline/run_pipeline.py --dry-run
 ```
 In GitHub Actions, run the workflow manually (*Actions → Run workflow*) with **dry_run** ticked, which is the default. The generated brief is shown on the run's summary page; no email is sent, nothing is pushed to Hugo and no state is committed.
 
+To rebuild today's brief after a live run (for example after a fix), run the workflow with **rerun_today** ticked. It ignores articles used by earlier runs that day, so the full week is eligible again. A live rerun replaces today's post on the site and sends another email. Without it, a second run the same day only sees articles that arrived since the last run.
+
 ---
 
 ## Automated Weekly Deployment
