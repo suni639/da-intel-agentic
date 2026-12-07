@@ -21,7 +21,34 @@ permissions:
   contents: write
 
 jobs:
+  # GitHub often starts scheduled runs hours late. If a digest has already gone
+  # out today (a live run on main saved state today), the scheduled run skips
+  # itself instead of sending a second, thinner digest.
+  already-sent-check:
+    runs-on: ubuntu-latest
+    outputs:
+      skip: ${{ steps.check.outputs.skip }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          skip=false
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            last=$(gh api "repos/${{ github.repository }}/commits?sha=pipeline-state&per_page=1" \
+                     --jq '.[0].commit.committer.date' 2>/dev/null || true)
+            today=$(date -u +%Y-%m-%d)
+            echo "Last state save: ${last:-none}; today: $today"
+            if [ "${last:0:10}" = "$today" ]; then
+              skip=true
+              echo "::notice::A digest was already sent today; skipping this scheduled run."
+            fi
+          fi
+          echo "skip=$skip" >> "$GITHUB_OUTPUT"
+
   run-engine:
+    needs: already-sent-check
+    if: needs.already-sent-check.outputs.skip != 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
