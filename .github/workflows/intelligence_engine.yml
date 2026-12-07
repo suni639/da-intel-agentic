@@ -12,6 +12,10 @@ on:
         description: 'Dry run: build the brief but skip email, Hugo push and state commit'
         type: boolean
         default: true
+      rerun_today:
+        description: "Rerun today's brief from scratch: ignore articles used by earlier runs today (a live rerun replaces today's site post and sends another email)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -61,6 +65,8 @@ jobs:
         run: python -m unittest discover -s tests -v
 
       - name: Load pipeline state
+        env:
+          RERUN_TODAY: ${{ inputs.rerun_today && 'true' || 'false' }}
         run: bash .github/scripts/load_state.sh
 
       - name: Check repository secrets
