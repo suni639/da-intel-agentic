@@ -230,7 +230,7 @@ def collect(feeds=None):
             harvested.append(item)
             kept += 1
         if capped:
-            log(f"[ingestion] {feed.name}: {capped} item(s) over the per-feed cap of "
+            log(f"{feed.name}: {capped} item(s) over the per-feed cap of "
                 f"{MAX_ITEMS_PER_FEED} dropped (oldest first)")
     log(f"Total unique new articles: {len(harvested)}")
     return harvested
