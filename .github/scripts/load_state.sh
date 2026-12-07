@@ -7,8 +7,8 @@ BRANCH="${STATE_BRANCH:-pipeline-state}"
 FILE=system_state.json
 
 if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null 2>&1; then
-  git fetch -q origin "$BRANCH"
-  git show "FETCH_HEAD:$FILE" > "$FILE"
+  git fetch -q --depth 2 origin "$BRANCH"
+  git show "FETCH_HEAD~1:$FILE" > "$FILE"  # TEMP (dry run only): state before 7 Dec run
   echo "Loaded $FILE from branch $BRANCH"
 elif [ -f "$FILE" ]; then
   echo "State branch $BRANCH not found; using $FILE from the checkout"
