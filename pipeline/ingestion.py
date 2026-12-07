@@ -233,9 +233,6 @@ def collect(feeds=None):
             log(f"{feed.name}: {capped} item(s) over the per-feed cap of "
                 f"{MAX_ITEMS_PER_FEED} dropped (oldest first)")
     log(f"Total unique new articles: {len(harvested)}")
-    for a in harvested:  # TEMP debug
-        if re.search(r"coutts|franklin", a["title"], re.I):
-            log(f"DEBUG kept: {a.get('published')} | {a['title']} | {a.get('source')}")
     return harvested
 
 
