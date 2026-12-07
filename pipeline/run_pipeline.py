@@ -255,9 +255,10 @@ Audience and UK focus:
 - Readers are UK corporate and commercial bankers (e.g. Lloyds Banking Group, Barclays, HSBC, NatWest) who need the most important GLOBAL institutional digital asset news, with the UK angle made explicit.
 - Global news remains the core of the brief: in a typical week most selected developments will be international (US, EU, Asia, global standard setters). Select on significance first; never drop a significant global development to make room for a minor UK one.
 - Set "uk": true on any development that directly concerns the UK (Bank of England, FCA, HM Treasury, UK banks and firms, UK law and market infrastructure). Always include significant UK developments; UK items are shown first under their own heading.
+- A UK bank or UK firm completing a live or first-of-its-kind transaction with tokenised deposits, a tokenised fund, a digital gilt or a stablecoin (e.g. Coutts using its tokenised deposits to buy a Franklin Templeton tokenised money market fund) is always significant: include it.
 
 Selection discipline (this is a five-minute executive brief of about 800 words, not a news digest):
-- Select AT MOST 12 developments in total, the most significant first, with at most 4 per pillar. Fewer is better than padding.
+- Select AT MOST 12 developments in total, the most significant first, with at most 4 per pillar. In a busy week (more than 100 articles) aim for 10-12; never pad with weak items.
 - Freshness: prefer events that happened in the past week. An article published this week about an event from weeks ago (e.g. a launch on 28 October re-reported on 16 November) is old news; include it only if the article reports something new about it.
 - Each development must be a distinct event. When several articles cover the same event, cite ONE: prefer "quality": "primary" (central banks, regulators, official press releases), then "trade" (established financial trade press), and only use "aggregator" sources when nothing better covers the event.
 - Exclude anything not about digital assets, tokenisation, stablecoins, CBDCs or DLT-based payments and settlement (e.g. general AI research, AI agents with no digital-asset element, a regulator's general innovation statistics, generic fintech, crypto prices).

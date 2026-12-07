@@ -27,7 +27,7 @@ graph TD
      - **Specialist press** read through site-restricted searches: Ledger Insights (its own feed serves only one item) and Finextra (which blocks automated clients).
      - **Primary sources**: Bank of England, FCA, HM Treasury, ECB, BIS (central bank speeches, FSI), Federal Reserve, FSB, ESMA, EBA, IOSCO and HKMA, filtered to digital-asset and market-infrastructure topics.
      - **General press**, narrowed by keyword filters: CoinDesk and The Block (institutional stories only), and Banking Dive, Payments Dive and Global Custodian (digital-asset stories only).
-   - **Filtering & limits**: word-boundary keyword filters per source type; items older than 8 days are skipped (`INGEST_LOOKBACK_DAYS`); duplicates across feeds are removed by URL and headline; each feed is capped at 15 items (`INGEST_MAX_ITEMS_PER_FEED`). Per-feed counts are logged on every run.
+   - **Filtering & limits**: word-boundary keyword filters per source type; items older than 8 days are skipped (`INGEST_LOOKBACK_DAYS`); duplicates across feeds are removed by URL and headline; each feed keeps its newest 40 items, enough to cover the full week for busy search feeds (`INGEST_MAX_ITEMS_PER_FEED`). Per-feed counts are logged on every run.
    - **Feed health**: `pipeline/feed_check.py` (workflow `feed_health.yml`) probes every source when the feed configuration changes, and every Sunday evening, failing the job if an active feed breaks. New sources are added with `candidate=True` and switched on once the check shows them healthy.
    - **Output**: Writes combined raw/enriched feed items to `shared_artifacts/raw_enriched_feed.json`.
 

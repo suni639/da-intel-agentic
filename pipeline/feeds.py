@@ -106,7 +106,8 @@ FEEDS: List[Feed] = [
                 '(Euroclear OR Clearstream OR DTCC OR Swift OR LSEG OR "Deutsche Börse") '
                 '(tokenisation OR tokenization OR "digital assets" OR DLT OR blockchain OR stablecoin)'),
     google_news("News: UK banks & digital assets",
-                '(Lloyds OR Barclays OR HSBC OR NatWest OR "Standard Chartered") '
+                '(Lloyds OR Barclays OR HSBC OR NatWest OR Coutts OR Santander OR Nationwide '
+                'OR Monzo OR "Standard Chartered") '
                 '(tokenisation OR tokenization OR stablecoin OR "digital assets" OR blockchain)'),
 
     # --- General crypto press: narrowed to institutional stories ----------
