@@ -38,6 +38,12 @@ else:
 BOT_USER_AGENT = "Mozilla/5.0 (compatible; DA-Intel-RSS-Reader/1.0)"
 BROWSER_USER_AGENT = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
                       "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+# Some bot checkpoints (e.g. Vercel's, in front of CoinDesk) challenge any agent
+# that claims to be "Mozilla" but let a plain reader string through, so try one
+# with no browser prefix last.
+PLAIN_USER_AGENT = "DA-Intel-RSS-Reader/1.0"
+USER_AGENTS = (("bot", BOT_USER_AGENT), ("browser", BROWSER_USER_AGENT),
+               ("plain", PLAIN_USER_AGENT))
 HEADERS = {"User-Agent": BROWSER_USER_AGENT}  # kept for backwards compatibility
 
 
@@ -53,13 +59,13 @@ RETRY_DELAYS = (10, 30)  # seconds to wait before each retry
 
 def _fetch_once(url, timeout):
     last_status, last_exc = None, None
-    for label, agent in (("bot", BOT_USER_AGENT), ("browser", BROWSER_USER_AGENT)):
+    for label, agent in USER_AGENTS:
         try:
             r = requests.get(url, headers={"User-Agent": agent,
                                            "Accept": "application/rss+xml, application/atom+xml, "
                                                      "application/xml;q=0.9, */*;q=0.8"},
                              timeout=timeout)
-        except Exception as e:  # network error: try the other agent once
+        except Exception as e:  # network error: try the next agent
             last_exc = e
             continue
         last_status = r.status_code
@@ -71,8 +77,9 @@ def _fetch_once(url, timeout):
 def fetch(url, timeout=15, retry_delays=RETRY_DELAYS, sleep=time.sleep):
     """GET a feed. Returns (status_code, content_bytes, agent_label).
 
-    Tries a polite bot agent, then a browser agent. If both get a transient
-    error (429/5xx), waits and tries again, up to len(retry_delays) times.
+    Tries a polite bot agent, then a browser agent, then a plain reader agent.
+    If all get a transient error (429/5xx), waits and tries again, up to
+    len(retry_delays) times.
     """
     for attempt in range(len(retry_delays) + 1):
         status, content, label, exc = _fetch_once(url, timeout)

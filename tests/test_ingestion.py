@@ -92,15 +92,26 @@ class TestFetch(unittest.TestCase):
         self.assertEqual((status, agent), (200, "browser"))
         self.assertIn("DA-Intel", get.call_args_list[0].kwargs["headers"]["User-Agent"])
 
+    def test_falls_back_to_plain_agent_past_mozilla_checkpoint(self):
+        # Vercel's checkpoint answers 429 to anything claiming to be "Mozilla".
+        challenged = MagicMock(status_code=429, content=b"<html>Vercel Security Checkpoint</html>")
+        ok = MagicMock(status_code=200, content=b"<rss/>")
+        sleep = MagicMock()
+        with patch("requests.get", side_effect=[challenged, challenged, ok]) as get:
+            status, _, agent = ingestion.fetch("https://x/feed", sleep=sleep)
+        self.assertEqual((status, agent), (200, "plain"))
+        plain_ua = get.call_args_list[2].kwargs["headers"]["User-Agent"]
+        self.assertFalse(plain_ua.startswith("Mozilla"))
+        sleep.assert_not_called()
 
     def test_retries_transient_errors(self):
         busy = MagicMock(status_code=503, content=b"")
         ok = MagicMock(status_code=200, content=b"<rss/>")
         sleep = MagicMock()
-        with patch("requests.get", side_effect=[busy, busy, ok]) as get:
+        with patch("requests.get", side_effect=[busy, busy, busy, ok]) as get:
             status, _, agent = ingestion.fetch("https://x/feed", retry_delays=(5, 9), sleep=sleep)
         self.assertEqual((status, agent), (200, "bot"))
-        self.assertEqual(get.call_count, 3)
+        self.assertEqual(get.call_count, 4)
         sleep.assert_called_once_with(5)
 
     def test_gives_up_after_retries(self):
@@ -109,7 +120,7 @@ class TestFetch(unittest.TestCase):
         with patch("requests.get", return_value=busy) as get:
             status, content, agent = ingestion.fetch("https://x/feed", retry_delays=(5,), sleep=sleep)
         self.assertEqual((status, content, agent), (503, b"", None))
-        self.assertEqual(get.call_count, 4)
+        self.assertEqual(get.call_count, 6)
 
     def test_no_retry_on_permanent_error(self):
         gone = MagicMock(status_code=404, content=b"")
@@ -117,7 +128,7 @@ class TestFetch(unittest.TestCase):
         with patch("requests.get", return_value=gone) as get:
             status, _, _ = ingestion.fetch("https://x/feed", sleep=sleep)
         self.assertEqual(status, 404)
-        self.assertEqual(get.call_count, 2)
+        self.assertEqual(get.call_count, 3)
         sleep.assert_not_called()
 
 class TestFeedConfig(unittest.TestCase):
